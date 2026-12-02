@@ -39,6 +39,12 @@ export const LECTURES = [
     url: 'https://ai-video-lecture.vercel.app/',
   },
   {
+    title: '영상제작 툴킷 가이드',
+    desc: '45개 영상제작 프로젝트의 샘플 영상, 준비물, 바로 쓰는 프롬프트 모음.',
+    category: '영상',
+    url: 'https://video-toolkit-guide.vercel.app/',
+  },
+  {
     title: 'AI로 책쓰기 따라하기',
     desc: '기획부터 탈고, 교보문고 POD 출판까지.',
     category: '글쓰기',
