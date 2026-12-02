@@ -1,22 +1,11 @@
 {
   "name": "dduniv-aicontents-lecture",
   "private": true,
-  "version": "0.3.0",
+  "version": "1.0.0",
   "type": "module",
   "scripts": {
-    "install:all": "npm install && npm install --prefix client",
-    "dev:api": "node --watch --env-file-if-exists=.env.local dev-server.js",
-    "dev:client": "npm run dev --prefix client",
-    "dev": "concurrently -k -n api,client -c green,cyan \"npm run dev:api\" \"npm run dev:client\"",
+    "install:all": "npm install --prefix client",
+    "dev": "npm run dev --prefix client",
     "build": "npm run build --prefix client"
-  },
-  "dependencies": {
-    "@supabase/supabase-js": "^2.45.4",
-    "cors": "^2.8.5",
-    "express": "^4.21.2"
-  },
-  "devDependencies": {
-    "concurrently": "^9.1.0",
-    "pg": "^8.23.0"
   }
 }

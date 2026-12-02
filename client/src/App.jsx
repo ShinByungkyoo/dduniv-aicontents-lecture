@@ -1,35 +1,17 @@
-import { Routes, Route, Link, NavLink, Navigate, useNavigate } from 'react-router-dom';
-import StudentView from './pages/StudentView.jsx';
-import LectureDetail from './pages/LectureDetail.jsx';
-import AdminLogin from './pages/AdminLogin.jsx';
-import AdminDashboard from './pages/AdminDashboard.jsx';
-import { isLoggedIn, logout } from './api.js';
+import { useMemo, useState } from 'react';
+import { CATEGORIES, LECTURES } from './lectures.js';
 
 function Header() {
-  const navigate = useNavigate();
-  const loggedIn = isLoggedIn();
-  const handleLogout = async () => { await logout(); navigate('/'); };
   return (
     <header className="site-header">
       <div className="site-header-inner">
-        <Link to="/" className="site-brand">
+        <a href="/" className="site-brand">
           <div className="site-brand-mark">동덕</div>
           <div className="site-brand-text">
             <span className="site-brand-title">동덕여자대학교 강의자료실</span>
             <span className="site-brand-sub">DONGDUK WOMEN'S UNIVERSITY · LECTURE PORTAL</span>
           </div>
-        </Link>
-        <nav className="site-nav">
-          <NavLink to="/" end className={({ isActive }) => (isActive ? 'active' : '')}>강의자료</NavLink>
-          {loggedIn ? (
-            <>
-              <NavLink to="/admin" className={({ isActive }) => (isActive ? 'active' : '')}>관리자</NavLink>
-              <button className="btn-outline" onClick={handleLogout}>로그아웃</button>
-            </>
-          ) : (
-            <Link to="/admin/login" className="btn-outline">교수 로그인</Link>
-          )}
-        </nav>
+        </a>
       </div>
     </header>
   );
@@ -39,22 +21,78 @@ function Footer() {
   return <footer className="site-footer">© 동덕여자대학교 AI콘텐츠제작 · 강의자료 공유 포털</footer>;
 }
 
-function RequireAuth({ children }) {
-  if (!isLoggedIn()) return <Navigate to="/admin/login" replace />;
-  return children;
+function hostOf(url) {
+  try { return new URL(url).hostname; } catch { return url; }
 }
 
 export default function App() {
+  const [category, setCategory] = useState('전체');
+  const [q, setQ] = useState('');
+
+  const items = useMemo(() => {
+    const needle = q.trim().toLowerCase();
+    return LECTURES
+      .map((l, i) => ({ ...l, no: i + 1 }))
+      .filter((l) => category === '전체' || l.category === category)
+      .filter((l) => !needle || (l.title + ' ' + l.desc).toLowerCase().includes(needle));
+  }, [category, q]);
+
   return (
     <>
       <Header />
-      <Routes>
-        <Route path="/" element={<StudentView />} />
-        <Route path="/lectures/:id" element={<LectureDetail />} />
-        <Route path="/admin/login" element={<AdminLogin />} />
-        <Route path="/admin" element={<RequireAuth><AdminDashboard /></RequireAuth>} />
-        <Route path="*" element={<Navigate to="/" replace />} />
-      </Routes>
+      <div className="page-title-band">
+        <div className="page-title-band-inner">
+          <h1>전체 강의자료</h1>
+          <p>AI콘텐츠제작 수업의 모든 강의자료를 한곳에서 볼 수 있습니다. 로그인 없이 누구나 열람할 수 있습니다.</p>
+        </div>
+      </div>
+
+      <main className="page">
+        <div className="catalog-toolbar">
+          <div className="section-tabs">
+            {CATEGORIES.map((c) => (
+              <button
+                key={c}
+                className={'section-tab ' + (category === c ? 'active' : '')}
+                onClick={() => setCategory(c)}
+              >{c}</button>
+            ))}
+          </div>
+          <input
+            className="catalog-search"
+            type="search"
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+            placeholder="강의 검색..."
+            aria-label="강의 검색"
+          />
+        </div>
+
+        <p className="catalog-count">총 {items.length}개 강의</p>
+
+        {items.length === 0 ? (
+          <div className="catalog-empty">조건에 맞는 강의가 없습니다.</div>
+        ) : (
+          <ul className="catalog-grid">
+            {items.map((l) => (
+              <li key={l.url}>
+                <a className="catalog-card" href={l.url} target="_blank" rel="noreferrer">
+                  <div className="catalog-card-head">
+                    <span className="catalog-no">{String(l.no).padStart(2, '0')}</span>
+                    <span className="tag">{l.category}</span>
+                  </div>
+                  <h2 className="catalog-title">{l.title}</h2>
+                  <p className="catalog-desc">{l.desc}</p>
+                  <div className="catalog-foot">
+                    <span className="catalog-host">{hostOf(l.url)}</span>
+                    <span className="catalog-open">열기 ↗</span>
+                  </div>
+                </a>
+              </li>
+            ))}
+          </ul>
+        )}
+      </main>
       <Footer />
     </>
   );
